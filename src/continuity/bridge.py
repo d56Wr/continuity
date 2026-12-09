@@ -971,8 +971,7 @@ class Phone(QObject):
             "title": n.title or n.app, "body": n.text or n.ticker,
             "avatar": QUrl.fromLocalFile(n.icon).toString() if n.icon else "",
             "initials": (n.app or "?")[:1].upper(), "color": _avatar_color(n.app or "?"),
-            "code": otp.find_code(f"{n.title} {n.text}"),
-        })
+        })  # no Copy Code here: e-mails and app notifications are full of order and parcel numbers
 
     def _banner_dict(self, d: dict) -> None:
         base = {"kind": "message", "nid": "", "app": "", "canReply": True, "canDelete": False, "code": ""}

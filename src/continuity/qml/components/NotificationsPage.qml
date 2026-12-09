@@ -39,7 +39,9 @@ Item {
             clip: true
             spacing: 0
             model: phone.notifications
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: ScrollBar { id: scrollBar }
+            // keep the cards and their buttons clear of the scroll bar when there is one
+            readonly property int rowWidth: width - (scrollBar.size < 1 ? scrollBar.width + 8 : 0)
 
             // apps whose group is expanded (groups start collapsed, like on the phone)
             property var expanded: ({})
@@ -53,7 +55,7 @@ Item {
 
             delegate: Item {
                 id: entry
-                width: list.width
+                width: list.rowWidth
                 readonly property bool open: !!list.expanded[model.app] || model.groupCount === 1
                 readonly property bool shown: open || model.groupIndex === 0
                 readonly property bool stacked: !open && model.groupIndex === 0
@@ -95,7 +97,7 @@ Item {
                             color: Theme.text
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
-                            Layout.maximumWidth: list.width * 0.6
+                            Layout.maximumWidth: list.rowWidth * 0.6
                         }
                         Rectangle {
                             visible: model.groupCount > 1

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import configparser
 import logging
+import re
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -68,6 +69,11 @@ class Message:
         return cls(ev, body or "", [a[0] if isinstance(a, tuple) else str(a) for a in addrs],
                    int(date), int(typ), bool(read), int(tid), int(uid), int(sub),
                    [Attachment(int(a[0]), a[1], a[2], a[3]) for a in atts])
+
+
+def _plain(text: str) -> str:
+    """Some apps (Messenger) put HTML line breaks into the notification text."""
+    return re.sub(r"<br\s*/?>", "\n", text or "", flags=re.IGNORECASE)
 
 
 @dataclass
@@ -252,7 +258,7 @@ class Device:
         if not p:
             return None
         return PhoneNotification(
-            id=nid, app=p.get("appName", ""), title=p.get("title", ""), text=p.get("text", ""),
+            id=nid, app=p.get("appName", ""), title=p.get("title", ""), text=_plain(p.get("text", "")),
             ticker=p.get("ticker", ""), icon=p.get("iconPath", "") if p.get("hasIcon") else "",
             dismissable=bool(p.get("dismissable", True)), reply_id=p.get("replyId", ""),
             silent=bool(p.get("silent", False)), is_conversation=bool(p.get("isConversation", False)),
